@@ -9,6 +9,7 @@ import {
   useMerchantEscrows,
   useProtocolStats,
   useCreateEscrow,
+  useEscrow,
 } from '@/hooks/useYieldEscrow'
 
 // Escrow status enum matching contract
@@ -272,20 +273,25 @@ export default function YieldPage() {
 
 // Individual escrow row component
 function EscrowRow({ escrowId }: { escrowId: bigint }) {
-  const { data: escrow } = useEscrowDetails(escrowId)
+  const { data: escrow } = useEscrow(escrowId)
   
   if (!escrow) return null
 
-  const status = escrow.status as EscrowStatus
-  const config = statusConfig[status] || statusConfig[EscrowStatus.Active]
-  const Icon = config.icon
-  const amount = (Number(escrow.principal) / 1e6).toFixed(2)
-  const date = new Date(Number(escrow.createdAt) * 1000).toLocaleDateString()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const escrowData = escrow as any
+  const status = (escrowData.status ?? escrowData[5] ?? 0) as EscrowStatus
+  const cfg = statusConfig[status] || statusConfig[EscrowStatus.Active]
+  const Icon = cfg.icon
+  const principal = escrowData.principal ?? escrowData[2] ?? 0n
+  const createdAt = escrowData.createdAt ?? escrowData[6] ?? 0n
+  const desc = escrowData.description ?? escrowData[7] ?? ''
+  const amount = (Number(principal) / 1e6).toFixed(2)
+  const date = Number(createdAt) > 0 ? new Date(Number(createdAt) * 1000).toLocaleDateString() : '—'
 
   return (
     <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg hover:bg-white/[0.07] transition-colors">
       <div className="flex items-center gap-4">
-        <div className={`p-2 rounded-lg ${config.color}`}>
+        <div className={`p-2 rounded-lg ${cfg.color}`}>
           <Icon className="w-4 h-4" />
         </div>
         <div>
@@ -293,38 +299,16 @@ function EscrowRow({ escrowId }: { escrowId: bigint }) {
             Escrow #{escrowId.toString()}
           </p>
           <p className="text-sm text-zinc-500">
-            {escrow.description || 'No description'} · {date}
+            {desc || 'No description'} · {date}
           </p>
         </div>
       </div>
       <div className="text-right">
         <p className="font-semibold text-white">${amount}</p>
-        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
-          {config.label}
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${cfg.color}`}>
+          {cfg.label}
         </span>
       </div>
     </div>
   )
-}
-
-// Helper hook for individual escrow details
-function useEscrowDetails(escrowId: bigint) {
-  return useReadContractWithId(escrowId)
-}
-
-// Inline read contract for escrow details
-import { useReadContract } from 'wagmi'
-import { config as appConfig } from '../config'
-import { VAULTPAY_YIELD_ESCROW_ABI } from '../abi/v2contracts'
-
-function useReadContractWithId(escrowId: bigint) {
-  return useReadContract({
-    address: appConfig.yieldEscrowAddress as `0x${string}`,
-    abi: VAULTPAY_YIELD_ESCROW_ABI,
-    functionName: 'getEscrow',
-    args: [escrowId],
-    query: {
-      enabled: !!escrowId,
-    },
-  })
 }

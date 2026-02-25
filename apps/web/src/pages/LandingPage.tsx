@@ -3,10 +3,18 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Shield, Zap, Globe, CheckCircle, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
+import { useProtocolStats } from '@/hooks/useYieldEscrow'
 import { VaultPayLogo } from '@/components/VaultPayLogo'
 
 export default function LandingPage() {
   const { isLoggedIn, login } = useAuth()
+  const { data: stats } = useProtocolStats()
+
+  // Real protocol data from the YieldEscrow contract
+  const totalDeposited = stats ? (Number(stats[0]) / 1e6).toFixed(2) : '0.00'
+  const totalYield = stats ? (Number(stats[1]) / 1e6).toFixed(2) : '0.00'
+  const aTokenBalance = stats ? (Number(stats[2]) / 1e6).toFixed(2) : '0.00'
+  const totalEscrows = stats ? stats[3].toString() : '0'
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
@@ -88,31 +96,32 @@ export default function LandingPage() {
             <div className="glass-card rounded-2xl p-8 max-w-2xl mx-auto glow-emerald">
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <p className="text-sm text-zinc-500 font-mono">Escrow #001</p>
-                  <p className="text-2xl font-bold">$1,250.00 USDC</p>
+                  <p className="text-sm text-zinc-500 font-mono">Protocol Stats — Live</p>
+                  <p className="text-2xl font-bold">${totalDeposited} USDC</p>
+                  <p className="text-xs text-zinc-500">Total Deposited</p>
                 </div>
                 <div className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-sm font-medium border border-emerald-500/20">
-                  Earning Yield
+                  Live on Polygon
                 </div>
               </div>
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-zinc-500">Yield accrued</span>
-                  <span className="text-emerald-400 font-mono">+$2.47</span>
+                  <span className="text-zinc-500">Total Yield Earned</span>
+                  <span className="text-emerald-400 font-mono">+${totalYield}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-zinc-500">APY (Aave V3)</span>
-                  <span className="text-zinc-300 font-mono">4.2%</span>
+                  <span className="text-zinc-500">aToken Balance</span>
+                  <span className="text-zinc-300 font-mono">${aTokenBalance}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-zinc-500">Days in escrow</span>
-                  <span className="text-zinc-300 font-mono">17</span>
+                  <span className="text-zinc-500">Total Escrows</span>
+                  <span className="text-zinc-300 font-mono">{totalEscrows}</span>
                 </div>
               </div>
               <div className="mt-6 pt-6 border-t border-white/5">
                 <div className="flex items-center gap-2 text-emerald-400">
                   <CheckCircle className="w-5 h-5" />
-                  <span className="text-sm font-medium">Secured on Polygon</span>
+                  <span className="text-sm font-medium">Secured on Polygon · Aave V3 Yield</span>
                 </div>
               </div>
             </div>
