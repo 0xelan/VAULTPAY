@@ -1,0 +1,16 @@
+{
+  "chainId": 137,
+  "network": "polygon",
+  "deployer": "0x49b19bEccD6Dc120590dC25131823e6560321CE5",
+  "deployedAt": "2026-02-25",
+  "usdc": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+  "contracts": {
+    "invoicesV1": "0x43401eda4e95EEE2C5b61F796F8b74E2C7F6cb38",
+    "feeManager": "0xe0c3D35678C04e7362451fbc3A9f011934a46e42",
+    "merchantRegistry": "0xb6eDC3802212737DC9f3368AdA3A1310dfc1B8E4",
+    "invoicesV2": "0x5e243e054d3cee7cBDE482246b95e87EE0f3CE37",
+    "disputes": "0xeDE6D64d438c4cd5e0494567Fd7f813970DE543a",
+    "milestones": "0xC5A96B044B57D0D3dD326E623F32d651abD2c32a",
+    "yieldEscrow": "0xdD50C97485c66e62bb115785bbF0f44921D83A63"
+  }
+}
